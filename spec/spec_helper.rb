@@ -31,6 +31,8 @@ end
 def require_mldsa44
   OpenSSL::PKey.generate_key("ML-DSA-44")
 rescue OpenSSL::PKey::PKeyError
+  raise if ENV.key?("CI")
+
   skip "OpenSSL does not provide ML-DSA-44"
 end
 
