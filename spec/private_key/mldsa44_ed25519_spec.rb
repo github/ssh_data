@@ -37,12 +37,13 @@ describe SSHData::PrivateKey::MLDSA44ED25519 do
       expect(key.public_key.verify("message", key.sign("message"))).to be(true)
     end
 
-    it "parses both binary seeds from an OpenSSH private key and can sign with them" do
-      parsed, = SSHData::PrivateKey.parse(openssh_private_key)
+    it "parses an ssh-keygen private key and signs for its matching public key" do
+      parsed, = SSHData::PrivateKey.parse(fixture("mldsa44_ed25519_test_key"))
+      public_key = SSHData::PublicKey.parse_openssh(fixture("mldsa44_ed25519_test_key.pub"))
 
-      expect(parsed.sk).to eq(key.sk)
-      expect(parsed.comment).to eq("test key")
-      expect(key.public_key.verify("message", parsed.sign("message"))).to be(true)
+      expect(parsed.public_key).to eq(public_key)
+      expect(parsed.comment).to eq("ssh_data test-only key")
+      expect(public_key.verify("message", parsed.sign("message"))).to be(true)
     end
 
     it "rejects truncated seeds and mismatches with either copy of the public key" do

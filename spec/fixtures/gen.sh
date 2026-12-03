@@ -14,6 +14,7 @@ ssh-keygen -trsa -N "" -f ./rsa_ca
 ssh-keygen -tdsa -N "" -f ./dsa_ca
 ssh-keygen -tecdsa -N "" -f ./ecdsa_ca
 ssh-keygen -ted25519 -N "" -f ./ed25519_ca
+ssh-keygen -t mldsa44-ed25519 -N "" -C "ssh_data test-only key" -f ./mldsa44_ed25519_test_key
 
 if [[ $generate_security_keys -eq 1 ]]
 then
