@@ -65,6 +65,23 @@ describe SSHData::Signature do
         expect(subject.verify(message)).to be(true)
       end
     end
+
+    context "with an ML-DSA-44/Ed25519 Git commit signature" do
+      let(:message) { read_fixture_file("git-commit.mldsa44-ed25519") }
+      let(:signature) { read_fixture_file("git-commit.mldsa44-ed25519.sig") }
+
+      it "parses the Git namespace and the hybrid signing key" do
+        expect(subject.namespace).to eq("git")
+        expect(subject.public_key).to be_a(SSHData::PublicKey::MLDSA44ED25519)
+      end
+
+      it "verifies the original commit payload but not a modified one" do
+        require_mldsa44
+
+        expect(subject.verify(message)).to be(true)
+        expect(subject.verify(message + "tampered\n")).to be(false)
+      end
+    end
   end
 
   describe "#verify" do

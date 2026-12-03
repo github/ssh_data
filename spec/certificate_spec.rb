@@ -58,6 +58,16 @@ describe SSHData::Certificate do
     }.to raise_error(SSHData::DecodeError)
   end
 
+  it "does not accept an ML-DSA-44/Ed25519 certificate signing key" do
+    ca_key = SSHData::PublicKey.parse_openssh(fixture("signatures/mldsa44-ed25519.pub"))
+    public_key = SSHData::PublicKey.parse_openssh(fixture("rsa_leaf_for_rsa_ca.pub"))
+    certificate = described_class.new(public_key: public_key, ca_key: ca_key, key_id: "test")
+
+    expect {
+      described_class.parse_rfc4253(certificate.rfc4253, unsafe_no_verify: true)
+    }.to raise_error(SSHData::AlgorithmError, /unsupported certificate signing key algorithm/)
+  end
+
   it "doesn't require the comment" do
     type, b64, _ = fixture("rsa_leaf_for_rsa_ca-cert.pub").split(" ", 3)
     cert = [type, b64].join(" ")

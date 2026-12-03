@@ -87,6 +87,10 @@ module SSHData
       [:pk, :string]
     ]
 
+    MLDSA44_ED25519_KEY_FIELDS = [
+      [:pk, :string]
+    ]
+
     # Fields in a SK-ED25519 public key
     SKED25519_KEY_FIELDS = [
       [:pk, :string],
@@ -122,6 +126,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384 => ECDSA_KEY_FIELDS,
       PublicKey::ALGO_ECDSA521 => ECDSA_KEY_FIELDS,
       PublicKey::ALGO_ED25519  => ED25519_KEY_FIELDS,
+      PublicKey::ALGO_MLDSA44_ED25519 => MLDSA44_ED25519_KEY_FIELDS,
       PublicKey::ALGO_SKED25519 => SKED25519_KEY_FIELDS,
       PublicKey::ALGO_SKECDSA256 => SKECDSA_KEY_FIELDS,
     }
@@ -375,6 +380,11 @@ module SSHData
         [:signature,        :string],
       ], offset + total_read)
       total_read += read
+
+      ca_algo = data[:signature_key][:algo]
+      unless CERT_ALGO_BY_PUBLIC_KEY_ALGO.key?(ca_algo)
+        raise AlgorithmError, "unsupported certificate signing key algorithm: #{ca_algo.inspect}"
+      end
 
       data[:algo] = algo
 

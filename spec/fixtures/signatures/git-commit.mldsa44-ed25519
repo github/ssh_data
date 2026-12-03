@@ -1,0 +1,8 @@
+tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+author SSHData Fixture <sshdata@example.com> 1767225600 +0000
+committer SSHData Fixture <sshdata@example.com> 1796309816 -0500
+
+Test ML-DSA-44/Ed25519 Git commit signature
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 8d95b79e-c112-4620-99f6-3a21bebfc99b
