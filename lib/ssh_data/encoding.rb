@@ -55,6 +55,11 @@ module SSHData
       [:sk, :string]
     ]
 
+    MLDSA44_ED25519_PRIVATE_KEY_FIELDS = [
+      [:pk, :string],
+      [:sk, :string]
+    ]
+
     # Fields in an RSA public key
     RSA_KEY_FIELDS = [
       [:e, :mpint],
@@ -87,6 +92,10 @@ module SSHData
       [:pk, :string]
     ]
 
+    MLDSA44_ED25519_KEY_FIELDS = [
+      [:pk, :string]
+    ]
+
     # Fields in a SK-ED25519 public key
     SKED25519_KEY_FIELDS = [
       [:pk, :string],
@@ -100,6 +109,7 @@ module SSHData
       Certificate::ALGO_ECDSA384   => PublicKey::ALGO_ECDSA384,
       Certificate::ALGO_ECDSA521   => PublicKey::ALGO_ECDSA521,
       Certificate::ALGO_ED25519    => PublicKey::ALGO_ED25519,
+      Certificate::ALGO_MLDSA44_ED25519 => PublicKey::ALGO_MLDSA44_ED25519,
       Certificate::ALGO_SKECDSA256 => PublicKey::ALGO_SKECDSA256,
       Certificate::ALGO_SKED25519  => PublicKey::ALGO_SKED25519,
     }
@@ -111,6 +121,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384   => Certificate::ALGO_ECDSA384,
       PublicKey::ALGO_ECDSA521   => Certificate::ALGO_ECDSA521,
       PublicKey::ALGO_ED25519    => Certificate::ALGO_ED25519,
+      PublicKey::ALGO_MLDSA44_ED25519 => Certificate::ALGO_MLDSA44_ED25519,
       PublicKey::ALGO_SKECDSA256 => Certificate::ALGO_SKECDSA256,
       PublicKey::ALGO_SKED25519  => Certificate::ALGO_SKED25519,
     }
@@ -122,6 +133,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384 => ECDSA_KEY_FIELDS,
       PublicKey::ALGO_ECDSA521 => ECDSA_KEY_FIELDS,
       PublicKey::ALGO_ED25519  => ED25519_KEY_FIELDS,
+      PublicKey::ALGO_MLDSA44_ED25519 => MLDSA44_ED25519_KEY_FIELDS,
       PublicKey::ALGO_SKED25519 => SKED25519_KEY_FIELDS,
       PublicKey::ALGO_SKECDSA256 => SKECDSA_KEY_FIELDS,
     }
@@ -133,6 +145,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384 => ECDSA_PRIVATE_KEY_FIELDS,
       PublicKey::ALGO_ECDSA521 => ECDSA_PRIVATE_KEY_FIELDS,
       PublicKey::ALGO_ED25519  => ED25519_PRIVATE_KEY_FIELDS,
+      PublicKey::ALGO_MLDSA44_ED25519 => MLDSA44_ED25519_PRIVATE_KEY_FIELDS,
     }
 
     # Get the type from a PEM encoded blob.

@@ -28,6 +28,14 @@ def ssh_keygen_fingerprint(name, algo, priv: false)
   out.split(":", 2).last.split(" ").first
 end
 
+def require_mldsa44
+  OpenSSL::PKey.generate_key("ML-DSA-44")
+rescue OpenSSL::PKey::PKeyError
+  raise if ENV.key?("CI")
+
+  skip "OpenSSL does not provide ML-DSA-44"
+end
+
 def ec_private_to_public(private_key)
   algorithm_identifier = OpenSSL::ASN1::Sequence.new([
     OpenSSL::ASN1::ObjectId.new("id-ecPublicKey"),

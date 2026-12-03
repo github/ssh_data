@@ -48,7 +48,7 @@ module SSHData
     end
 
     def self.from_data(data)
-      data[:private_keys].map do |priv|
+      data[:private_keys].map.with_index do |priv, index|
         case priv[:algo]
         when PublicKey::ALGO_RSA
           RSA.new(**priv)
@@ -58,6 +58,12 @@ module SSHData
           ECDSA.new(**priv)
         when PublicKey::ALGO_ED25519
           ED25519.new(**priv)
+        when PublicKey::ALGO_MLDSA44_ED25519
+          MLDSA44ED25519.new(**priv).tap do |key|
+            unless data[:public_keys][index] == key.public_key.rfc4253
+              raise DecodeError, "public key mismatch"
+            end
+          end
         else
           raise DecodeError, "unkown algo: #{priv[:algo].inspect}"
         end
@@ -71,3 +77,4 @@ require "ssh_data/private_key/rsa"
 require "ssh_data/private_key/dsa"
 require "ssh_data/private_key/ecdsa"
 require "ssh_data/private_key/ed25519"
+require "ssh_data/private_key/mldsa44_ed25519"
