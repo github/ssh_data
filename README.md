@@ -52,6 +52,10 @@ SSHData::PrivateKey::ED25519.generate
 #=> <SSHData::PrivateKey::ED25519>
 ```
 
+## ML-DSA-44/Ed25519 support
+
+The hybrid `ssh-mldsa44-ed25519` algorithm supports public keys, unencrypted OpenSSH private keys, and certificates. Hybrid private-key parsing, key generation, signing, and verification require OpenSSL 3.5 or later. Both components use OpenSSL and do not require the `ed25519` gem.
+
 ## Contributions
 
 This project is not currently seeking contributions for new features or functionality, though bug fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for more information.

@@ -58,14 +58,38 @@ describe SSHData::Certificate do
     }.to raise_error(SSHData::DecodeError)
   end
 
-  it "does not accept an ML-DSA-44/Ed25519 certificate signing key" do
-    ca_key = SSHData::PublicKey.parse_openssh(fixture("signatures/mldsa44-ed25519.pub"))
-    public_key = SSHData::PublicKey.parse_openssh(fixture("rsa_leaf_for_rsa_ca.pub"))
-    certificate = described_class.new(public_key: public_key, ca_key: ca_key, key_id: "test")
+  describe "ML-DSA-44/Ed25519" do
+    it "round-trips an OpenSSH certificate with a hybrid subject and an RSA CA" do
+      raw = fixture("mldsa44_ed25519_leaf_for_rsa_ca-cert.pub", binary: true)
+      cert = described_class.parse_rfc4253(raw)
 
-    expect {
-      described_class.parse_rfc4253(certificate.rfc4253, unsafe_no_verify: true)
-    }.to raise_error(SSHData::AlgorithmError, /unsupported certificate signing key algorithm/)
+      expect(cert.public_key).to be_a(SSHData::PublicKey::MLDSA44ED25519)
+      expect(cert.ca_key).to be_a(SSHData::PublicKey::RSA)
+      expect(cert.rfc4253).to eq(raw)
+    end
+
+    it "verifies an OpenSSH certificate signed by a hybrid CA and rejects a modified signature" do
+      require_mldsa44
+
+      cert = described_class.parse_openssh(fixture("rsa_leaf_for_mldsa44_ed25519_ca-cert.pub"))
+      expect(cert.ca_key).to be_a(SSHData::PublicKey::MLDSA44ED25519)
+
+      cert.signature.setbyte(-1, cert.signature.getbyte(-1) ^ 1)
+      expect { described_class.parse_rfc4253(cert.rfc4253) }.to raise_error(SSHData::VerifyError)
+    end
+
+    it "issues a certificate for a hybrid subject using a hybrid CA" do
+      require_mldsa44
+
+      ca_key = SSHData::PrivateKey::MLDSA44ED25519.generate
+      public_key = SSHData::PublicKey.parse_openssh(fixture("signatures/mldsa44-ed25519.pub"))
+      cert = ca_key.issue_certificate(public_key: public_key, key_id: "test")
+      parsed = described_class.parse_openssh(cert.openssh)
+
+      expect(parsed.algo).to eq("ssh-mldsa44-ed25519-cert")
+      expect(parsed.public_key).to eq(public_key)
+      expect(parsed.ca_key).to eq(ca_key.public_key)
+    end
   end
 
   it "doesn't require the comment" do

@@ -55,6 +55,11 @@ module SSHData
       [:sk, :string]
     ]
 
+    MLDSA44_ED25519_PRIVATE_KEY_FIELDS = [
+      [:pk, :string],
+      [:sk, :string]
+    ]
+
     # Fields in an RSA public key
     RSA_KEY_FIELDS = [
       [:e, :mpint],
@@ -104,6 +109,7 @@ module SSHData
       Certificate::ALGO_ECDSA384   => PublicKey::ALGO_ECDSA384,
       Certificate::ALGO_ECDSA521   => PublicKey::ALGO_ECDSA521,
       Certificate::ALGO_ED25519    => PublicKey::ALGO_ED25519,
+      Certificate::ALGO_MLDSA44_ED25519 => PublicKey::ALGO_MLDSA44_ED25519,
       Certificate::ALGO_SKECDSA256 => PublicKey::ALGO_SKECDSA256,
       Certificate::ALGO_SKED25519  => PublicKey::ALGO_SKED25519,
     }
@@ -115,6 +121,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384   => Certificate::ALGO_ECDSA384,
       PublicKey::ALGO_ECDSA521   => Certificate::ALGO_ECDSA521,
       PublicKey::ALGO_ED25519    => Certificate::ALGO_ED25519,
+      PublicKey::ALGO_MLDSA44_ED25519 => Certificate::ALGO_MLDSA44_ED25519,
       PublicKey::ALGO_SKECDSA256 => Certificate::ALGO_SKECDSA256,
       PublicKey::ALGO_SKED25519  => Certificate::ALGO_SKED25519,
     }
@@ -138,6 +145,7 @@ module SSHData
       PublicKey::ALGO_ECDSA384 => ECDSA_PRIVATE_KEY_FIELDS,
       PublicKey::ALGO_ECDSA521 => ECDSA_PRIVATE_KEY_FIELDS,
       PublicKey::ALGO_ED25519  => ED25519_PRIVATE_KEY_FIELDS,
+      PublicKey::ALGO_MLDSA44_ED25519 => MLDSA44_ED25519_PRIVATE_KEY_FIELDS,
     }
 
     # Get the type from a PEM encoded blob.
@@ -380,11 +388,6 @@ module SSHData
         [:signature,        :string],
       ], offset + total_read)
       total_read += read
-
-      ca_algo = data[:signature_key][:algo]
-      unless CERT_ALGO_BY_PUBLIC_KEY_ALGO.key?(ca_algo)
-        raise AlgorithmError, "unsupported certificate signing key algorithm: #{ca_algo.inspect}"
-      end
 
       data[:algo] = algo
 
