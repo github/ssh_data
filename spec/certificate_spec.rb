@@ -318,6 +318,16 @@ describe SSHData::Certificate do
     SSHData::PublicKey::RSA                 # ca key type
   ]
 
+  it "verifies an OpenSSH P-384 security-key certificate issued by a P-384 security-key CA" do
+    path = "signatures/ecdsa384-sk-384-ecdsa384-sk-384-leaf-no-options-certificate.key-cert.pub"
+    cert = described_class.parse_openssh(fixture(path))
+
+    expect(cert.algo).to eq(described_class::ALGO_SKECDSA384)
+    expect(cert.public_key.algo).to eq(SSHData::PublicKey::ALGO_SKECDSA384)
+    expect(cert.ca_key.algo).to eq(SSHData::PublicKey::ALGO_SKECDSA384)
+    expect(cert.rfc4253).to eq(fixture(path, binary: true))
+  end
+
   test_cases << [
     :sked25519_leaf_for_rsa_ca,             # name
     "sked25519_leaf_for_rsa_ca-cert.pub",   # fixture

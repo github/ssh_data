@@ -111,6 +111,7 @@ module SSHData
       Certificate::ALGO_ED25519    => PublicKey::ALGO_ED25519,
       Certificate::ALGO_MLDSA44_ED25519 => PublicKey::ALGO_MLDSA44_ED25519,
       Certificate::ALGO_SKECDSA256 => PublicKey::ALGO_SKECDSA256,
+      Certificate::ALGO_SKECDSA384 => PublicKey::ALGO_SKECDSA384,
       Certificate::ALGO_SKED25519  => PublicKey::ALGO_SKED25519,
     }
 
@@ -123,6 +124,7 @@ module SSHData
       PublicKey::ALGO_ED25519    => Certificate::ALGO_ED25519,
       PublicKey::ALGO_MLDSA44_ED25519 => Certificate::ALGO_MLDSA44_ED25519,
       PublicKey::ALGO_SKECDSA256 => Certificate::ALGO_SKECDSA256,
+      PublicKey::ALGO_SKECDSA384 => Certificate::ALGO_SKECDSA384,
       PublicKey::ALGO_SKED25519  => Certificate::ALGO_SKED25519,
     }
 
@@ -136,6 +138,7 @@ module SSHData
       PublicKey::ALGO_MLDSA44_ED25519 => MLDSA44_ED25519_KEY_FIELDS,
       PublicKey::ALGO_SKED25519 => SKED25519_KEY_FIELDS,
       PublicKey::ALGO_SKECDSA256 => SKECDSA_KEY_FIELDS,
+      PublicKey::ALGO_SKECDSA384 => SKECDSA_KEY_FIELDS,
     }
 
     KEY_FIELDS_BY_PRIVATE_KEY_ALGO = {
