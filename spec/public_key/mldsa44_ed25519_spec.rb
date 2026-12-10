@@ -36,6 +36,27 @@ describe SSHData::PublicKey::MLDSA44ED25519 do
     expect { subject.verify("", signature.signature) }.to raise_error(SSHData::AlgorithmError, /OpenSSL could not load/)
   end
 
+  it "reports unavailable if cannot create Ed25519" do
+    allow(OpenSSL::PKey).to receive(:generate_key).with("ML-DSA-44").and_return(Object.new)
+    allow(OpenSSL::PKey).to receive(:generate_key).with("Ed25519").and_raise(OpenSSL::PKey::PKeyError)
+    expect(Class.new(described_class).verify_supported?).to be(false)
+  end
+
+  it "reports unavailable if cannot create ML-DSA-44" do
+    allow(OpenSSL::PKey).to receive(:generate_key).with("ML-DSA-44").and_raise(OpenSSL::PKey::PKeyError)
+    expect(Class.new(described_class).verify_supported?).to be(false)
+  end
+
+  it "reports available if both are created" do
+    expect(OpenSSL::PKey).to receive(:generate_key).with("ML-DSA-44").and_return(Object.new).once
+    expect(OpenSSL::PKey).to receive(:generate_key).with("Ed25519").and_return(Object.new).once
+    key_class = Class.new(described_class)
+    expect(key_class.verify_supported?).to be(true)
+
+    # Call a second time to verify it's memoized. The mock expect only permits one call.
+    expect(key_class.verify_supported?).to be(true)
+  end
+
   describe "OpenSSH signature verification" do
     before { require_mldsa44 }
 
