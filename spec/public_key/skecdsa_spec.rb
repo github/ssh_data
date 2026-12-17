@@ -31,13 +31,37 @@ describe SSHData::PublicKey::SKECDSA do
     malformed = [SSHData::PublicKey::ALGO_SKECDSA256, Base64.strict_encode64([
       SSHData::Encoding.encode_string(SSHData::PublicKey::ALGO_SKECDSA256),
       SSHData::Encoding.encode_string('nistp384'),
-      SSHData::Encoding.encode_string(ec_p384_publickey.to_der),
+      SSHData::Encoding.encode_string(ec_p384_publickey.public_key.to_octet_string(:uncompressed)),
       SSHData::Encoding.encode_string('ssh:'),
     ].join)].join(" ")
 
     expect {
       SSHData::PublicKey.parse_openssh(malformed)
     }.to raise_error(SSHData::DecodeError)
+  end
+
+  it "rejects a P-384 security-key identifier with a P-256 curve" do
+    algo = SSHData::PublicKey::ALGO_SKECDSA384
+    raw = SSHData::Encoding.encode_fields(
+      [:string, algo],
+      [:string, openssh_key.curve],
+      [:string, openssh_key.public_key_bytes],
+      [:string, openssh_key.application],
+    )
+    malformed = "#{algo} #{Base64.strict_encode64(raw)}"
+
+    expect {
+      SSHData::PublicKey.parse_openssh(malformed)
+    }.to raise_error(SSHData::DecodeError, 'bad curve: "nistp256"')
+  end
+
+  it "round-trips an OpenSSH P-384 security key" do
+    path = "signatures/ecdsa384-sk-384-no-options-individual.key.pub"
+    key = SSHData::PublicKey.parse_openssh(fixture(path))
+
+    expect(key.algo).to eq(SSHData::PublicKey::ALGO_SKECDSA384)
+    expect(key.curve).to eq("nistp384")
+    expect(key.rfc4253).to eq(fixture(path, binary: true))
   end
 
   described_class::OPENSSL_CURVE_NAME_FOR_CURVE.each do |ssh_curve, openssl_curve|

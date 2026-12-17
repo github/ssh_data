@@ -73,7 +73,9 @@ if [[ $REPLY =~ ^[Yy]$ ]]
 then
     create_key_and_sign "ed25519-sk" 256
     create_key_and_sign "ecdsa-sk" 256
+    create_key_and_sign "ecdsa384-sk" 384
 
+    create_key_and_sign_ca "ecdsa384-sk" 384 "ecdsa384-sk" 384
     create_key_and_sign_ca "ecdsa-sk" 256 "rsa" 2048
     create_key_and_sign_ca "ed25519-sk" 256 "rsa" 2048
     create_key_and_sign_ca "rsa" 2048 "ecdsa-sk" 2048
@@ -84,9 +86,11 @@ then
 
     create_key_and_sign_options "ed25519-sk" 256 "no-touch-required"
     create_key_and_sign_options "ecdsa-sk" 256 "no-touch-required"
+    create_key_and_sign_options "ecdsa384-sk" 384 "no-touch-required"
 
     create_key_and_sign_options "ed25519-sk" 256 "verify-required"
     create_key_and_sign_options "ecdsa-sk" 256 "verify-required"
+    create_key_and_sign_options "ecdsa384-sk" 384 "verify-required"
 fi
 
 popd

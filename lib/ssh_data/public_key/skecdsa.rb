@@ -6,10 +6,11 @@ module SSHData
 
       OPENSSL_CURVE_NAME_FOR_CURVE = {
         NISTP256 => "prime256v1",
+        NISTP384 => "secp384r1",
       }
 
       def self.check_algorithm!(algo, curve)
-        unless algo == ALGO_SKECDSA256
+        unless [ALGO_SKECDSA256, ALGO_SKECDSA384].include?(algo)
           raise DecodeError, "bad algorithm: #{algo.inspect}"
         end
 
